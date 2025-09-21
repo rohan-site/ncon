@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decimal-Binary Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .converters {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .converter {
+            flex: 1;
+            min-width: 300px;
+            padding: 25px;
+            border-right: 1px solid #eee;
+        }
+
+        .converter:last-child {
+            border-right: none;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4b6cb7;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #4b6cb7;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #4b6cb7;
+            margin-left: 5px;
+            font-size: 20px;
+            word-break: break-all;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+
+        @media (max-width: 768px) {
+            .converter {
+                min-width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .converter:last-child {
+                border-bottom: none;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Decimal-Binary Converter</h1>
+            <p class="subtitle">Convert between decimal and binary number systems</p>
+        </header>
+        
+        <div class="converters">
+            <div class="converter">
+                <h2>Decimal to Binary</h2>
+                <div class="input-group">
+                    <label for="decimal-input">Decimal Number</label>
+                    <input type="number" id="decimal-input" placeholder="Enter a decimal number">
+                </div>
+                <button id="decimal-to-binary-btn">Convert to Binary</button>
+                <div class="result">Binary result: <span id="decimal-result" class="result-value">-</span></div>
+            </div>
+            
+            <div class="converter">
+                <h2>Binary to Decimal</h2>
+                <div class="input-group">
+                    <label for="binary-input">Binary Number</label>
+                    <input type="text" id="binary-input" placeholder="Enter a binary number">
+                </div>
+                <button id="binary-to-decimal-btn">Convert to Decimal</button>
+                <div class="result">Decimal result: <span id="binary-result" class="result-value">-</span></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Simple and efficient number system conversion tool</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Decimal to Binary conversion
+            document.getElementById('decimal-to-binary-btn').addEventListener('click', function() {
+                const decimalInput = document.getElementById('decimal-input').value;
+                const resultElement = document.getElementById('decimal-result');
+                
+                if (decimalInput === '') {
+                    resultElement.textContent = 'Please enter a value';
+                    return;
+                }
+                
+                const decimalNumber = parseInt(decimalInput, 10);
+                
+                if (isNaN(decimalNumber)) {
+                    resultElement.textContent = 'Invalid input';
+                    return;
+                }
+                
+                // Handle negative numbers using two's complement (32-bit)
+                if (decimalNumber < 0) {
+                    resultElement.textContent = (decimalNumber >>> 0).toString(2);
+                } else {
+                    resultElement.textContent = decimalNumber.toString(2);
+                }
+            });
+            
+            // Binary to Decimal conversion
+            document.getElementById('binary-to-decimal-btn').addEventListener('click', function() {
+                const binaryInput = document.getElementById('binary-input').value;
+                const resultElement = document.getElementById('binary-result');
+                
+                if (binaryInput === '') {
+                    resultElement.textContent = 'Please enter a value';
+                    return;
+                }
+                
+                // Validate binary input (should only contain 0s and 1s)
+                if (!/^[01]+$/.test(binaryInput)) {
+                    resultElement.textContent = 'Invalid binary';
+                    return;
+                }
+                
+                const decimalNumber = parseInt(binaryInput, 2);
+                
+                if (isNaN(decimalNumber)) {
+                    resultElement.textContent = 'Conversion error';
+                    return;
+                }
+                
+                resultElement.textContent = decimalNumber;
+            });
+            
+            // Allow Enter key to trigger conversion
+            document.getElementById('decimal-input').addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    document.getElementById('decimal-to-binary-btn').click();
+                }
+            });
+            
+            document.getElementById('binary-input').addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    document.getElementById('binary-to-decimal-btn').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
